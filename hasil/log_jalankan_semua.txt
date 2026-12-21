@@ -1,0 +1,101 @@
+===== 1. Solusi analitik dan grafis =====
+Solusi analitik: q1 = q2 = 33.934 mL/s, P = 199.733 mW
+  h = [39.39 20.61 30.00] cm
+  kendala: 30 - h3 = -3.6e-15 (aktif), h1 - 62 = -22.61 (tidak aktif), debit di dalam batas 0-120
+Titik KKT kedua: q = [0.00 81.88] mL/s, P = 240.98 mW (lebih besar, bukan minimum)
+Cek grid 0,1 mL/s: q = [33.9 34.0] mL/s, P = 199.747 mW
+
+===== 2. fmincon =====
+                                            First-order      Norm of                  
+ Iter F-count            f(x)  Feasibility   optimality         step   Wall-Clock Time
+    0       3    2.184252e+03    1.552e+02    6.393e+01                   0.116560 sec
+    1       6    5.740079e+02    2.728e+01    2.610e+01    3.583e+01      0.151105 sec
+    2       9    4.446992e+02    1.331e+01    2.198e+01    5.226e+00      0.160770 sec
+    3      12    2.525224e+02    0.000e+00    1.488e+01    1.040e+01      0.166074 sec
+    4      15    2.358176e+02    0.000e+00    1.114e+01    1.126e+00      0.170581 sec
+    5      18    2.339335e+02    0.000e+00    2.168e+00    8.791e-01      0.175247 sec
+    6      21    2.257978e+02    0.000e+00    1.814e+00    5.141e+00      0.179923 sec
+    7      25    2.131457e+02    0.000e+00    9.063e-01    1.839e+01      0.190319 sec
+    8      28    2.034954e+02    0.000e+00    3.673e-01    1.074e+01      0.197055 sec
+    9      31    1.998222e+02    0.000e+00    6.372e-02    1.461e+00      0.201159 sec
+   10      34    1.997350e+02    0.000e+00    1.663e-03    2.558e-01      0.206259 sec
+   11      37    1.997328e+02    0.000e+00    1.949e-05    1.936e-02      0.210947 sec
+   12      40    1.997328e+02    0.000e+00    6.187e-08    1.292e-04      0.217518 sec
+
+Local minimum found that satisfies the constraints.
+
+Optimization completed because the objective function is non-decreasing in 
+feasible directions, to within the value of the optimality tolerance,
+and constraints are satisfied to within the value of the constraint tolerance.
+
+<stopping criteria details>
+
+fmincon dari q0 = [100 10] mL/s:
+  q1 = 33.934, q2 = 33.934 mL/s (analitik 33.934, 33.934)
+  P = 199.733 mW (analitik 199.733), h = [39.39 20.61 30.00] cm
+  evaluasi fungsi = 40, exitflag = 1
+
+ run  titik awal q0  ->      q1       q2         P  evaluasi  berhasil
+   1  [ 52.3  60.6]  ->   33.934   33.934   199.733        30         1
+   2  [  3.1   7.8]  ->   33.934   33.934   199.733        43         1
+   3  [ 66.0  51.4]  ->   33.934   33.934   199.733        30         1
+   4  [ 52.2  11.6]  ->   33.934   33.934   199.733        33         1
+   5  [ 50.4  15.3]  ->   33.934   33.934   199.733        30         1
+   6  [ 39.6  71.6]  ->   33.934   33.934   199.733        37         1
+   7  [ 24.6  27.1]  ->   33.934   33.934   199.733        28         1
+   8  [ 74.3  12.8]  ->   33.934   33.934   199.733        33         1
+   9  [ 36.0  26.4]  ->   33.934   33.934   199.733        25         1
+  10  [ 32.0  42.0]  ->   33.934   33.934   199.733        28         1
+  11  [ 74.5  56.1]  ->   33.934   33.934   199.733        30         1
+  12  [ 63.5  24.2]  ->   33.934   33.934   199.733        31         1
+  13  [ 16.1  76.8]  ->   33.934   33.934   199.733        33         1
+  14  [ 61.6  58.0]  ->   33.934   33.934   199.733        30         1
+  15  [ 22.1  60.6]  ->   33.934   33.934   199.733        27         1
+  16  [ 94.2  46.4]  ->   33.934   33.934   199.733        33         1
+  17  [102.5  95.2]  ->   33.934   33.934   199.733        37         1
+  18  [ 59.3  69.6]  ->   33.934   33.934   199.733        36         1
+  19  [101.6  19.5]  ->   33.934   33.934   199.733        33         1
+  20  [  9.6  84.1]  ->   33.934   33.934   199.733        37         1
+Berhasil: 20 dari 20 run, rata-rata waktu 0.008 s per run
+
+===== 3. Genetic Algorithm =====
+GA manual, kode biner: q1 = 28.974, q2 = 42.933 mL/s, P = 202.116 mW, pelanggaran = 0.0183 cm
+  evaluasi fungsi = 5050, waktu = 0.027 s, berhenti karena mencapai generasi maksimum (100)
+GA manual, kode Gray : q1 = 33.900, q2 = 34.018 mL/s, P = 199.858 mW, pelanggaran = 0.0000 cm
+(analitik: q1 = q2 = 33.934 mL/s, P = 199.733 mW)
+
+GA manual kode biner, 20 run: berhasil 14, rata-rata waktu 0.007 s
+GA manual kode Gray,  20 run: berhasil 19, rata-rata waktu 0.011 s
+  run biner  5 gagal: q1 = 17.947, q2 = 60.293 mL/s, P = 219.490 mW (+9.89% dari optimum), pelanggaran = 0.000 cm
+  run biner  7 gagal: q1 = 29.326, q2 = 42.346 mL/s, P = 201.959 mW (+1.11% dari optimum), pelanggaran = 0.002 cm
+  run biner  8 gagal: q1 = 18.065, q2 = 60.059 mL/s, P = 218.728 mW (+9.51% dari optimum), pelanggaran = 0.029 cm
+  run biner  9 gagal: q1 = 18.065, q2 = 60.059 mL/s, P = 218.728 mW (+9.51% dari optimum), pelanggaran = 0.029 cm
+  run biner 15 gagal: q1 = 18.065, q2 = 60.059 mL/s, P = 218.728 mW (+9.51% dari optimum), pelanggaran = 0.029 cm
+  run biner 17 gagal: q1 = 27.449, q2 = 45.630 mL/s, P = 204.407 mW (+2.34% dari optimum), pelanggaran = 0.000 cm
+  run Gray  18 gagal: q1 = 25.220, q2 = 49.267 mL/s, P = 207.075 mW (+3.68% dari optimum), pelanggaran = 0.000 cm
+ga bawaan, 20 run: berhasil 8, rata-rata waktu 0.036 s
+  run ga bawaan  1 gagal: q1 = 40.281, q2 = 20.933 mL/s, P = 205.262 mW (+2.77% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan  3 gagal: q1 = 38.401, q2 = 24.977 mL/s, P = 202.352 mW (+1.31% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan  4 gagal: q1 = 13.328, q2 = 66.551 mL/s, P = 227.512 mW (+13.91% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan  7 gagal: q1 = 20.893, q2 = 55.975 mL/s, P = 213.964 mW (+7.13% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 10 gagal: q1 = 40.488, q2 = 20.477 mL/s, P = 205.656 mW (+2.97% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 11 gagal: q1 = 48.108, q2 = 1.754 mL/s, P = 232.567 mW (+16.44% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 12 gagal: q1 = 25.421, q2 = 48.920 mL/s, P = 206.629 mW (+3.45% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 13 gagal: q1 = 9.875, q2 = 70.913 mL/s, P = 232.988 mW (+16.65% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 14 gagal: q1 = 27.715, q2 = 45.116 mL/s, P = 203.642 mW (+1.96% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 15 gagal: q1 = 11.245, q2 = 69.215 mL/s, P = 230.922 mW (+15.62% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 17 gagal: q1 = 43.967, q2 = 12.435 mL/s, P = 214.750 mW (+7.52% dari optimum), pelanggaran = 0.001 cm
+  run ga bawaan 19 gagal: q1 = 14.968, q2 = 64.380 mL/s, P = 224.656 mW (+12.48% dari optimum), pelanggaran = 0.001 cm
+
+===== 4. Perbandingan =====
+Metode           q1       q2     P[mW] selisih[%]  langgar[cm]  berhasil  waktu[s]  evaluasi
+analitik     33.934   33.934   199.733          -            -         -         -         -
+fmincon      33.934   33.934   199.733      0.000       0.0000     20/20    0.0075        32
+GA biner     34.252   33.314   199.692      2.245       0.0294     14/20    0.0071      5050
+GA Gray      34.252   33.314   199.692      0.304       0.0154     19/20    0.0096      5050
+ga bawaan    34.023   33.760   199.724      5.243       0.0010      8/20    0.0357      3640
+q1, q2, P: run terbaik (P + penalti terkecil). selisih: rata-rata selisih P dari optimum.
+langgar: pelanggaran kendala terbesar. berhasil: P <= 1% di atas optimum
+dan pelanggaran <= 0,1 cm. waktu: median per run. evaluasi: rata-rata per run.
+Simulasi 3600 s dengan debit optimal: h akhir = [39.38 20.61 29.99] cm, h tunak = [39.39 20.61 30.00] cm
+Tabel dan gambar tersimpan di folder ../hasil

@@ -1,0 +1,6 @@
+metode,q1_terbaik,q2_terbaik,P_terbaik_mW,selisih_P_rata2_persen,pelanggaran_maks_cm,jumlah_berhasil,jumlah_run,waktu_median_s,evaluasi_rata2
+analitik,33.93354,33.93354,199.7328,0,0,,,,
+fmincon,33.93354,33.93354,199.7328,0.0000,0.00000,20,20,0.00754,32.2
+GA biner,34.25220,33.31378,199.6925,2.2451,0.02936,14,20,0.00709,5050.0
+GA Gray,34.25220,33.31378,199.6925,0.3038,0.01537,19,20,0.00963,5050.0
+ga bawaan,34.02333,33.76013,199.7238,5.2434,0.00100,8,20,0.03574,3640.1
