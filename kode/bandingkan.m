@@ -30,7 +30,7 @@ for i = 1:nm
     [~, ib] = min(H(:,3) + r*H(:,4).^2);
     berhasil = H(:,3) <= 1.01*P_opt & H(:,4) <= 0.1;
     ringkas(i,:) = [H(ib,1:3), mean(selisih{i}), max(H(:,4)), sum(berhasil), ...
-                    size(H,1), mean(H(:,5)), mean(H(:,6))];
+                    size(H,1), median(H(:,5)), mean(H(:,6))];   % waktu: median, tidak terseret run yang kebetulan lambat
 end
 
 fprintf('%-10s %8s %8s %9s %10s %12s %9s %9s %9s\n', 'Metode', 'q1', 'q2', 'P[mW]', ...
@@ -41,11 +41,11 @@ for i = 1:nm
 end
 fprintf('q1, q2, P: run terbaik (P + penalti terkecil). selisih: rata-rata selisih P dari optimum.\n');
 fprintf('langgar: pelanggaran kendala terbesar. berhasil: P <= 1%% di atas optimum\n');
-fprintf('dan pelanggaran <= 0,1 cm. waktu dan evaluasi: rata-rata per run.\n');
+fprintf('dan pelanggaran <= 0,1 cm. waktu: median per run. evaluasi: rata-rata per run.\n');
 
 fid = fopen('../hasil/perbandingan.csv', 'w');
 fprintf(fid, ['metode,q1_terbaik,q2_terbaik,P_terbaik_mW,selisih_P_rata2_persen,', ...
-              'pelanggaran_maks_cm,jumlah_berhasil,jumlah_run,waktu_rata2_s,evaluasi_rata2\n']);
+              'pelanggaran_maks_cm,jumlah_berhasil,jumlah_run,waktu_median_s,evaluasi_rata2\n']);
 fprintf(fid, 'analitik,%.5f,%.5f,%.4f,0,0,,,,\n', q_opt, P_opt);
 for i = 1:nm
     fprintf(fid, '%s,%.5f,%.5f,%.4f,%.4f,%.5f,%d,%d,%.5f,%.1f\n', nama{i}, ringkas(i,:));
@@ -98,7 +98,7 @@ saveas(gcf, '../hasil/selisih_daya.png');
 fig = figure('Name', 'Perbandingan metode', 'Position', [100 100 1300 420]);
 if isprop(fig, 'Theme'), fig.Theme = 'light'; end
 judul  = {'Keberhasilan', 'Waktu komputasi', 'Jumlah evaluasi fungsi'};
-sumbuY = {'jumlah run berhasil', 'waktu rata-rata per run [ms]', 'evaluasi rata-rata per run'};
+sumbuY = {'jumlah run berhasil', 'median waktu per run [ms]', 'evaluasi rata-rata per run'};
 kolom  = [6, 8, 9];
 skala  = [1, 1000, 1];                  % waktu s -> ms agar label angkanya pendek
 for s = 1:3
