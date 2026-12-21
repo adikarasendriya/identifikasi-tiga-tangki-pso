@@ -37,7 +37,8 @@ fprintf('GA manual, kode Gray : q1 = %.3f, q2 = %.3f mL/s, P = %.3f mW, pelangga
         q_g, objektif(q_g), max([kendala(q_g), 0]));
 fprintf('(analitik: q1 = q2 = %.3f mL/s, P = %.3f mW)\n\n', q_opt(1), P_opt);
 
-figure('Name', 'Konvergensi GA manual');
+fig = figure('Name', 'Konvergensi GA manual');
+if isprop(fig, 'Theme'), fig.Theme = 'light'; end   % tema terang (R2025a ke atas): garis hitam tetap terlihat
 plot(1:info.generasi, info.riwayat_terbaik, 'b', 'LineWidth', 2); hold on;
 plot(1:info_g.generasi, info_g.riwayat_terbaik, 'r', 'LineWidth', 2);
 plot([1, max(info.generasi, info_g.generasi)], [P_opt, P_opt], 'k--');
@@ -67,13 +68,17 @@ end
 %            dan kendala terpenuhi (pelanggaran paling besar 0,1 cm)
 berhasil_biner = hasil_biner(:,3) <= 1.01*P_opt & hasil_biner(:,4) <= 0.1;
 berhasil_gray  = hasil_gray(:,3)  <= 1.01*P_opt & hasil_gray(:,4)  <= 0.1;
-fprintf('GA manual kode biner, %d run: berhasil %d, rata-rata waktu %.3f s\n', ...
-        n_run, sum(berhasil_biner), mean(hasil_biner(:,5)));
-fprintf('GA manual kode Gray,  %d run: berhasil %d, rata-rata waktu %.3f s\n', ...
-        n_run, sum(berhasil_gray), mean(hasil_gray(:,5)));
+fprintf('GA manual kode biner, %d run: berhasil %d, median waktu %.3f s\n', ...
+        n_run, sum(berhasil_biner), median(hasil_biner(:,5)));
+fprintf('GA manual kode Gray,  %d run: berhasil %d, median waktu %.3f s\n', ...
+        n_run, sum(berhasil_gray), median(hasil_gray(:,5)));
 for k = find(~berhasil_biner)'
-    fprintf('  run biner %2d gagal: q1 = %.3f, q2 = %.3f mL/s, P = %.3f mW (%.2f%% di atas optimum)\n', ...
-            k, hasil_biner(k,1:3), 100*(hasil_biner(k,3)/P_opt - 1));
+    fprintf('  run biner %2d gagal: q1 = %.3f, q2 = %.3f mL/s, P = %.3f mW (%+.2f%% dari optimum), pelanggaran = %.3f cm\n', ...
+            k, hasil_biner(k,1:3), 100*(hasil_biner(k,3)/P_opt - 1), hasil_biner(k,4));
+end
+for k = find(~berhasil_gray)'
+    fprintf('  run Gray  %2d gagal: q1 = %.3f, q2 = %.3f mL/s, P = %.3f mW (%+.2f%% dari optimum), pelanggaran = %.3f cm\n', ...
+            k, hasil_gray(k,1:3), 100*(hasil_gray(k,3)/P_opt - 1), hasil_gray(k,4));
 end
 
 %% Bagian 3: fungsi ga bawaan, anggaran maksimum sama (50 individu, 100 generasi)
@@ -84,6 +89,7 @@ try
                                 'NonlinearConstraintAlgorithm', 'penalty', ...
                                 'CreationFcn', 'gacreationuniform', 'Display', 'off');
     hasil_bawaan = zeros(n_run, 6);
+    ga(@objektif, 2, [], [], [], [], lb, ub, @kendala, opsi_bawaan);   % pemanasan: panggilan pertama lebih lambat, tidak dicatat
     for k = 1:n_run
         rng(200 + k);
         tic;
@@ -91,8 +97,12 @@ try
         hasil_bawaan(k,:) = [qk, objektif(qk), max([kendala(qk), 0]), toc, out_k.funccount];
     end
     berhasil = hasil_bawaan(:,3) <= 1.01*P_opt & hasil_bawaan(:,4) <= 0.1;
-    fprintf('ga bawaan, %d run: berhasil %d, rata-rata waktu %.3f s\n', ...
-            n_run, sum(berhasil), mean(hasil_bawaan(:,5)));
+    fprintf('ga bawaan, %d run: berhasil %d, median waktu %.3f s\n', ...
+            n_run, sum(berhasil), median(hasil_bawaan(:,5)));
+    for k = find(~berhasil)'
+        fprintf('  run ga bawaan %2d gagal: q1 = %.3f, q2 = %.3f mL/s, P = %.3f mW (%+.2f%% dari optimum), pelanggaran = %.3f cm\n', ...
+                k, hasil_bawaan(k,1:3), 100*(hasil_bawaan(k,3)/P_opt - 1), hasil_bawaan(k,4));
+    end
 catch err
     hasil_bawaan = [];
     fprintf('ga bawaan dilewati (%s)\n', err.message);
