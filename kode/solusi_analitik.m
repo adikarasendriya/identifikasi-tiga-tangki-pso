@@ -45,7 +45,7 @@ Cg = kendala(Qv);
 C1 = reshape(Cg(:,1), size(Q1));
 C2 = reshape(Cg(:,2), size(Q1));
 
-figure('Name', 'Solusi grafis');
+fig = figure('Name', 'Solusi grafis');
 if isprop(fig, 'Theme'), fig.Theme = 'light'; end   % tema terang (R2025a ke atas): garis hitam tetap terlihat
 [cc, gp] = contour(Q1, Q2, Pg, [50 100 200 300 500 800 1200], 'LineColor', [0.5 0.5 0.5]);
 clabel(cc, gp);
